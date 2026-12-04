@@ -94,3 +94,247 @@ ul._list-unstyled {
     font-size: 0.95rem;
   }
 }
+
+// Blog card tags: one row only. Overflow fades out on the right; hovering the
+// row lets the wheel / trackpad / touch scroll it sideways (see body-end.html).
+.td-blog-card__tags {
+  --td-tags-fade: 36px;
+  --td-tags-mask-l: 0px;
+  --td-tags-mask-r: 0px;
+  flex-wrap: nowrap;
+  max-block-size: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--td-tags-mask-l), #000 calc(100% - var(--td-tags-mask-r)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--td-tags-mask-l), #000 calc(100% - var(--td-tags-mask-r)), transparent 100%);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.has-more-right {
+    --td-tags-mask-r: var(--td-tags-fade);
+  }
+
+  &.has-more-left {
+    --td-tags-mask-l: var(--td-tags-fade);
+  }
+
+  li {
+    flex: 0 0 auto;
+  }
+
+  .td-badge {
+    white-space: nowrap;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Right rail: tag cloud as an aligned two-column grid (six rows by default,
+// fades at the bottom and scrolls on hover), plus the GitHub-style post log.
+// ---------------------------------------------------------------------------
+.td-shell-tags-cloud__chips {
+  --td-tags-rows: 6;
+  --td-tags-mask-t: 0px;
+  --td-tags-mask-b: 0px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  align-items: stretch;
+  max-block-size: calc(var(--td-tags-rows) * 26px + (var(--td-tags-rows) - 1) * 6px + 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--td-tags-mask-t), #000 calc(100% - var(--td-tags-mask-b)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--td-tags-mask-t), #000 calc(100% - var(--td-tags-mask-b)), transparent 100%);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.has-more-bottom {
+    --td-tags-mask-b: 28px;
+  }
+
+  &.has-more-top {
+    --td-tags-mask-t: 28px;
+  }
+
+  .td-shell-tag {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+.td-postlog {
+  --td-postlog-cell: 10px;
+  --td-postlog-gap: 3px;
+  // Dark (default) palette; the light theme overrides these below.
+  --td-postlog-lv0: #1b1f23;
+  --td-postlog-lv1: #0e4429;
+  --td-postlog-lv2: #006d32;
+  --td-postlog-lv3: #26a641;
+  --td-postlog-lv4: #39d353;
+  --td-postlog-edge: rgba(255, 255, 255, 0.04);
+  --td-postlog-hover: rgba(255, 255, 255, 0.6);
+  margin: 1.1rem 6px 0;
+
+  // Light theme: a warm empty cell on the cream background, GitHub's light greens.
+  [data-bs-theme='light'] & {
+    --td-postlog-lv0: rgba(140, 70, 40, 0.1);
+    --td-postlog-lv1: #9be9a8;
+    --td-postlog-lv2: #40c463;
+    --td-postlog-lv3: #30a14e;
+    --td-postlog-lv4: #216e39;
+    --td-postlog-edge: rgba(140, 70, 40, 0.08);
+    --td-postlog-hover: rgba(35, 24, 20, 0.5);
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--bs-body-color);
+  }
+
+  &__nav {
+    display: flex;
+    gap: 2px;
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--bs-border-color);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--td-shell-muted-fg);
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        color: var(--bs-body-color);
+        background: var(--td-shell-accent);
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+    }
+  }
+
+  &__box {
+    padding: 10px 10px 8px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 6px;
+    font-size: 10px;
+    color: var(--td-shell-muted-fg);
+  }
+
+  &__body {
+    display: flex;
+    gap: 4px;
+  }
+
+  &__wd {
+    display: grid;
+    grid-template-rows: repeat(7, var(--td-postlog-cell));
+    gap: var(--td-postlog-gap);
+    flex: none;
+    margin-top: 16px;
+    line-height: var(--td-postlog-cell);
+  }
+
+  &__scroller {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__inner {
+    width: max-content;
+  }
+
+  &__months {
+    position: relative;
+    height: 14px;
+
+    span {
+      position: absolute;
+      top: 0;
+      white-space: nowrap;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(7, var(--td-postlog-cell));
+    grid-auto-columns: var(--td-postlog-cell);
+    gap: var(--td-postlog-gap);
+  }
+
+  &__d {
+    display: block;
+    width: var(--td-postlog-cell);
+    height: var(--td-postlog-cell);
+    border-radius: 2px;
+    background: var(--td-postlog-lv0);
+    outline: 1px solid var(--td-postlog-edge);
+    outline-offset: -1px;
+
+    &[data-lv='1'] { background: var(--td-postlog-lv1); }
+    &[data-lv='2'] { background: var(--td-postlog-lv2); }
+    &[data-lv='3'] { background: var(--td-postlog-lv3); }
+    &[data-lv='4'] { background: var(--td-postlog-lv4); }
+
+    &.is-future {
+      opacity: 0.45;
+    }
+  }
+
+  &__grid &__d:hover {
+    outline: 1px solid var(--td-postlog-hover);
+  }
+
+  &__legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    margin-top: 8px;
+
+    span:first-child {
+      margin-right: 3px;
+    }
+
+    span:last-child {
+      margin-left: 3px;
+    }
+
+    .td-postlog__d {
+      outline: none;
+    }
+  }
+}

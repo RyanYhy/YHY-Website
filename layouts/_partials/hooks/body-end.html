@@ -109,3 +109,188 @@
   forced.addEventListener('change', onPref);
 })();
 </script>
+<script>
+(function () {
+  function init(el) {
+    function update() {
+      var max = el.scrollWidth - el.clientWidth;
+      el.classList.toggle('has-more-right', max > 1 && el.scrollLeft < max - 1);
+      el.classList.toggle('has-more-left', el.scrollLeft > 1);
+    }
+    // Vertical wheel -> horizontal scroll, but let the page scroll once the row hits an end.
+    el.addEventListener('wheel', function (e) {
+      var max = el.scrollWidth - el.clientWidth;
+      if (max <= 0) return;
+      var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if ((d < 0 && el.scrollLeft <= 0) || (d > 0 && el.scrollLeft >= max)) return;
+      e.preventDefault();
+      el.scrollLeft = Math.max(0, Math.min(max, el.scrollLeft + d));
+    }, { passive: false });
+    el.addEventListener('scroll', update, { passive: true });
+    el.addEventListener('mouseleave', function () { el.scrollTo({ left: 0, behavior: 'smooth' }); });
+    window.addEventListener('resize', update);
+    update();
+  }
+  function run() {
+    document.querySelectorAll('.td-blog-card__tags').forEach(init);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script>
+<script>
+// Right rail: tag cloud fades/scrolls on hover; post log is a GitHub-style
+// calendar built from the post dates Hugo wrote into data-dates.
+(function () {
+  var GUARD_MS = 500;
+
+  // Wheel guard: while the widget is scrolling, momentum that hits its end does
+  // not leak into the page. Only a fresh wheel gesture (after GUARD_MS idle) at
+  // the end is handed to the page.
+  function guardWheel(el, axis, getDelta) {
+    var last = 0;
+    el.addEventListener('wheel', function (e) {
+      var max = axis === 'y' ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+      if (max <= 0) return;
+      var d = getDelta(e);
+      var pos = axis === 'y' ? el.scrollTop : el.scrollLeft;
+      var atEnd = (d < 0 && pos <= 0) || (d > 0 && pos >= max);
+      var now = performance.now();
+      if (atEnd && now - last > GUARD_MS) return;
+      last = now;
+      e.preventDefault();
+      if (axis === 'y') el.scrollTop += d; else el.scrollLeft += d;
+    }, { passive: false });
+  }
+
+  function initCloud(el) {
+    function update() {
+      var max = el.scrollHeight - el.clientHeight;
+      el.classList.toggle('has-more-bottom', max > 1 && el.scrollTop < max - 1);
+      el.classList.toggle('has-more-top', el.scrollTop > 1);
+    }
+    guardWheel(el, 'y', function (e) { return e.deltaY; });
+    el.addEventListener('scroll', update, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(update).observe(el);
+    else window.addEventListener('resize', update);
+    update();
+  }
+
+  var I18N = {
+    zh: {
+      wd: ['', '一', '', '三', '', '五', ''],
+      month: function (m) { return (m + 1) + '月'; },
+      title: function (y) { return y + '年'; },
+      tip: function (key, n) { return key + '：' + n + ' 篇'; }
+    },
+    en: {
+      wd: ['', 'Mon', '', 'Wed', '', 'Fri', ''],
+      month: function (m) { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m]; },
+      title: function (y) { return String(y); },
+      tip: function (key, n) { return key + ': ' + n + (n === 1 ? ' post' : ' posts'); }
+    }
+  };
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function level(n) { return n === 0 ? 0 : n === 1 ? 2 : n === 2 ? 3 : 4; }
+
+  function initLog(root) {
+    var dates;
+    try { dates = JSON.parse(root.dataset.dates || '[]'); } catch (e) { dates = []; }
+    if (!dates.length) { root.hidden = true; return; }
+    var t = I18N[root.dataset.lang] || I18N.zh;
+
+    var cnt = {};
+    dates.forEach(function (s) { cnt[s] = (cnt[s] || 0) + 1; });
+    dates.sort();
+
+    // Range: the week of the very first post -> the end of the current month
+    // (whole month shown at once; days not reached yet are dimmed).
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var parts = dates[0].split('-');
+    var first = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+    var start = new Date(first); start.setDate(start.getDate() - start.getDay());
+    var end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    var lp = dates[dates.length - 1].split('-');
+    var lastEnd = new Date(+lp[0], +lp[1], 0);
+    if (lastEnd > end) end = lastEnd;
+
+    var CELL = 10, GAP = 3, STEP = CELL + GAP;
+    var html = '', labels = '', col = 0, colDate = [], labeledEarly = false;
+    for (var d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      if (d.getDay() === 0) { if (d > start) col++; colDate[col] = new Date(d); }
+      if (d.getDate() === 1) {
+        labels += '<span style="left:' + col * STEP + 'px">' + t.month(d.getMonth()) + '</span>';
+        if (col <= 1) labeledEarly = true;
+      }
+      var key = iso(d), n = cnt[key] || 0;
+      html += '<i class="td-postlog__d' + (d > today ? ' is-future' : '') + '" data-lv="' + level(n) + '" title="' + t.tip(key, n) + '"></i>';
+    }
+    // The first month usually starts before the first post's week: label it anyway.
+    if (!labeledEarly) labels = '<span style="left:0">' + t.month(first.getMonth()) + '</span>' + labels;
+
+    var grid = root.querySelector('.td-postlog__grid');
+    var months = root.querySelector('.td-postlog__months');
+    var wd = root.querySelector('.td-postlog__wd');
+    var sc = root.querySelector('.td-postlog__scroller');
+    var title = root.querySelector('.td-postlog__title');
+    var prev = root.querySelector('.td-postlog__prev');
+    var next = root.querySelector('.td-postlog__next');
+    grid.innerHTML = html;
+    months.innerHTML = labels;
+    wd.innerHTML = t.wd.map(function (s) { return '<span>' + s + '</span>'; }).join('');
+
+    var pinned = true;
+    function update() {
+      var max = sc.scrollWidth - sc.clientWidth;
+      var mid = Math.min(colDate.length - 1, Math.max(0, Math.round((sc.scrollLeft + sc.clientWidth / 2) / STEP)));
+      title.textContent = t.title(colDate[mid].getFullYear());
+      prev.disabled = sc.scrollLeft <= 1;
+      next.disabled = sc.scrollLeft >= max - 1;
+      pinned = sc.scrollLeft >= max - 1;
+    }
+
+    // Own easing instead of native smooth scroll: repeated clicks accumulate.
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var anim = 0, target = 0;
+    function animateTo(to) {
+      var max = sc.scrollWidth - sc.clientWidth;
+      target = Math.max(0, Math.min(max, to));
+      cancelAnimationFrame(anim);
+      if (reduce.matches) { anim = 0; sc.scrollLeft = target; return; }
+      var from = sc.scrollLeft, t0 = performance.now(), dur = 420;
+      (function frame(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        sc.scrollLeft = from + (target - from) * (1 - Math.pow(1 - p, 3));
+        if (p < 1) anim = requestAnimationFrame(frame); else anim = 0;
+      })(t0);
+    }
+    function page() { return Math.max(STEP * 4, sc.clientWidth - STEP * 2); }
+    prev.addEventListener('click', function () { animateTo((anim ? target : sc.scrollLeft) - page()); });
+    next.addEventListener('click', function () { animateTo((anim ? target : sc.scrollLeft) + page()); });
+
+    sc.addEventListener('wheel', function () { cancelAnimationFrame(anim); anim = 0; }, { passive: true });
+    guardWheel(sc, 'x', function (e) { return Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; });
+    sc.addEventListener('scroll', update, { passive: true });
+
+    // The rail is moved into a drawer below xl (and is hidden at first), so the
+    // width can change after load: keep the newest end in view while pinned.
+    function fit() {
+      if (sc.clientWidth === 0) return;
+      if (pinned) sc.scrollLeft = sc.scrollWidth;
+      update();
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(sc);
+    else window.addEventListener('resize', fit);
+    fit();
+  }
+
+  function run() {
+    document.querySelectorAll('.td-shell-tags-cloud__chips').forEach(initCloud);
+    document.querySelectorAll('[data-td-postlog]').forEach(initLog);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script>

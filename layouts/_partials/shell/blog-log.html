@@ -1,0 +1,40 @@
+{{- /* GitHub-style post log for the blog rail. Input: a page.
+       Hugo only supplies the post dates; assets in hooks/body-end.html build the grid
+       in the browser so the range follows the visitor's current date. */ -}}
+{{- $p := . -}}
+{{- $dates := slice -}}
+{{- range where $p.Site.RegularPages "Section" "blog" -}}
+  {{- if not .Date.IsZero }}{{ $dates = $dates | append (.Date.Format "2006-01-02") }}{{ end -}}
+{{- end -}}
+{{- if $dates -}}
+{{- $zh := hasPrefix $p.Site.Language.Lang "zh" -}}
+<section class="td-postlog" data-td-postlog data-lang="{{ cond $zh "zh" "en" }}" data-dates="{{ $dates | jsonify }}" aria-label="{{ cond $zh "发文日志" "Post log" }}">
+  <div class="td-postlog__head">
+    <h4 class="td-postlog__title"></h4>
+    <div class="td-postlog__nav">
+      <button type="button" class="td-postlog__prev" aria-label="{{ cond $zh "更早" "Earlier" }}">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="td-postlog__next" aria-label="{{ cond $zh "更新" "Later" }}">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="td-postlog__box">
+    <div class="td-postlog__body">
+      <div class="td-postlog__wd" aria-hidden="true"></div>
+      <div class="td-postlog__scroller">
+        <div class="td-postlog__inner">
+          <div class="td-postlog__months" aria-hidden="true"></div>
+          <div class="td-postlog__grid"></div>
+        </div>
+      </div>
+    </div>
+    <div class="td-postlog__legend" aria-hidden="true">
+      <span>{{ cond $zh "少" "Less" }}</span>
+      <i class="td-postlog__d"></i><i class="td-postlog__d" data-lv="1"></i><i class="td-postlog__d" data-lv="2"></i><i class="td-postlog__d" data-lv="3"></i><i class="td-postlog__d" data-lv="4"></i>
+      <span>{{ cond $zh "多" "More" }}</span>
+    </div>
+  </div>
+</section>
+{{- end -}}
