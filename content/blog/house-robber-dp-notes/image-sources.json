@@ -1,0 +1,13 @@
+{
+  "cover.png": {
+    "kind": "ai_generated_illustration",
+    "created": "2026-12-04",
+    "prompt_summary": "Soft pastel cartoon: a row of houses along a stone path, a small white robot with a backpack holding a notebook, a signpost, coins, a staircase up a hill, a thought bubble with a table and checkmarks",
+    "modified": "resized to 1024x576 PNG"
+  },
+  "dfs-tree-n5.png": {
+    "kind": "generated_diagram",
+    "created": "2026-12-04",
+    "notes": "Plain-number transition tree for n = 5 (state k goes to k-1 and k-2, stopping at 1 and 0), drawn with matplotlib; repeated states highlighted in orange. Not meant to be strict about indexing."
+  }
+}
