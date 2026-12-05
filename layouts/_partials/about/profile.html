@@ -1,42 +1,48 @@
 {{- $p := .Params.profile -}}
 {{- $records := partial "about/records.html" . -}}
 {{- $data := merge $p (dict "records" $records "experience" .Params.experience "urls" (dict "projects" ("experience/" | relLangURL) "blog" ("blog/" | relLangURL) "about" ("about/" | relLangURL))) -}}
-<div class="ryr-about pixel-shell variant-b bots-static" data-about-stage>
-  <section class="composition terminal" data-about-terminal aria-labelledby="profile-name">
-    <div class="terminal-bar">
-      <span class="terminal-dot" aria-hidden="true"></span><span>yhy@explorer: ~</span>
-    </div>
-    <div class="terminal-body">
-      <p class="command identity-command" aria-hidden="true">{{ partial "about/asset.html" "ryr-terminal" }} whoami</p>
-      <div class="identity">
-        <div>
-          <div class="brand-lockup">
-            <h1 class="wordmark" id="profile-name"><span class="sr-only">{{ $p.name }}</span>{{ partial "about/asset.html" "yhy" }}</h1>
-            <span class="brand-mascot" aria-hidden="true">{{ partial "about/asset.html" "ryr-primary" }}</span>
+<div class="ryr-about pixel-shell variant-b bots-static home-board" data-about-stage>
+  <section class="home-hero" id="hero" aria-labelledby="profile-name">
+    <div class="home-hero-copy">
+      <div class="home-profile">
+        <div class="identity">
+          <div>
+            <div class="brand-lockup">
+              <h1 class="wordmark" id="profile-name"><span class="sr-only">{{ $p.name }}</span>{{ partial "about/asset.html" "yhy" }}</h1>
+            </div>
+            <div class="identity-role"><span class="explorer">{{ $p.tagline }}</span></div>
           </div>
-          <div class="identity-role"><p class="role">{{ $p.role }}</p><span class="explorer">{{ $p.tagline }}</span></div>
+          <div class="shell-portrait">
+            <img class="avatar td-about__avatar" src="{{ $p.avatar | relURL }}" alt="{{ $p.avatar_alt }}" width="144" height="144" decoding="async">
+            {{ partial "about/asset.html" "portrait-ring" }}
+          </div>
         </div>
-        <div class="shell-portrait">
-          <img class="avatar td-about__avatar" src="{{ $p.avatar | relURL }}" alt="{{ $p.avatar_alt }}" width="192" height="192" decoding="async">
-          {{ partial "about/asset.html" "portrait-ring" }}
+        <h2 class="headline" id="introduction">{{ range $i, $line := $p.headline }}{{ if $i }}<br>{{ end }}{{ $line }}{{ end }}</h2>
+        <p class="bio">{{ $p.bio }}</p>
+        <div class="actions" data-about-contact>
+          <nav class="page-actions" aria-label="{{ $p.actions_label }}">
+            <a class="primary" href="{{ "experience/" | relLangURL }}">{{ $p.projects }} <span aria-hidden="true">↗</span></a>
+            <a class="primary" href="{{ "blog/" | relLangURL }}">{{ $p.blog }} <span aria-hidden="true">↗</span></a>
+            <a class="primary" href="{{ "about/" | relLangURL }}">{{ $p.about }} <span aria-hidden="true">↗</span></a>
+            <a class="primary" href="{{ "links/" | relLangURL }}">{{ $p.links }} <span aria-hidden="true">↗</span></a>
+          </nav>
+          <div class="contact-icons">
+            <a class="contact-icon" href="{{ $p.github }}" aria-label="{{ $p.github_label }}" title="GitHub">{{ partial "about/asset.html" "github" }}</a>
+            <button class="contact-icon" type="button" data-about-email="{{ $p.email }}" aria-label="{{ $p.email_label }}" title="{{ $p.email_label }}" aria-describedby="about-copy-status" hidden>{{ partial "about/asset.html" "email" }}</button>
+          </div>
+          <p class="email-address" data-about-email-fallback>{{ $p.email }}</p>
+          <p class="copy-status" role="status" id="about-copy-status" aria-live="polite" aria-atomic="true"></p>
         </div>
       </div>
-      <h2 class="headline" id="introduction">{{ range $i, $line := $p.headline }}{{ if $i }}<br>{{ end }}{{ $line }}{{ end }}</h2>
-      <p class="bio">{{ $p.bio }}</p>
-      <div class="actions" data-about-contact>
-        <nav class="page-actions" aria-label="{{ $p.actions_label }}">
-          <a class="primary" href="{{ "experience/" | relLangURL }}">{{ $p.projects }} <span aria-hidden="true">↗</span></a>
-          <a class="primary" href="{{ "blog/" | relLangURL }}">{{ $p.blog }} <span aria-hidden="true">↗</span></a>
-          <a class="primary" href="{{ "about/" | relLangURL }}">{{ $p.about }} <span aria-hidden="true">↗</span></a>
-          <a class="primary" href="{{ "links/" | relLangURL }}">{{ $p.links }} <span aria-hidden="true">↗</span></a>
-        </nav>
-        <div class="contact-icons">
-          <a class="contact-icon" href="{{ $p.github }}" aria-label="{{ $p.github_label }}" title="GitHub">{{ partial "about/asset.html" "github" }}</a>
-          <button class="contact-icon" type="button" data-about-email="{{ $p.email }}" aria-label="{{ $p.email_label }}" title="{{ $p.email_label }}" aria-describedby="about-copy-status" hidden>{{ partial "about/asset.html" "email" }}</button>
-        </div>
-        <p class="email-address" data-about-email-fallback>{{ $p.email }}</p>
-        <p class="copy-status" role="status" id="about-copy-status" aria-live="polite" aria-atomic="true"></p>
-      </div>
+    </div>
+    <div class="home-stage" id="stage">
+      <canvas id="view" aria-label="用字符构成的机器人"></canvas>
+      <p class="home-stage-hint" id="hint">向下滚动</p>
+    </div>
+    <button class="home-turn" id="turn" type="button">↓ 扫描</button>
+  </section>
+  <section class="home-sheet composition" id="sheet" data-about-terminal tabindex="-1">
+    <div class="home-sheet-inner">
       <div class="profile-content">{{ .Content }}</div>
       <section class="interactive-shell" aria-labelledby="shell-title" hidden>
         <div class="shell-heading">{{ partial "about/heading.html" (dict "label" "TERMINAL" "id" "shell-title") }}<span class="shell-path" aria-hidden="true">RyR@yhy:~</span></div>
@@ -53,8 +59,12 @@
         <p id="shell-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
       </section>
     </div>
+    <button class="home-turn home-turn-back" id="back" type="button" hidden>↑ 返回</button>
   </section>
+  <p class="sr-only" id="live" aria-live="polite"></p>
 </div>
 <script type="application/json" id="about-data">{{ $data | jsonify | safeJS }}</script>
 {{- $script := resources.Get "about.js" | minify | fingerprint -}}
 <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
+{{- $stage := resources.Get "home-stage.js" | fingerprint -}}
+<script type="module" src="{{ $stage.RelPermalink }}" integrity="{{ $stage.Data.Integrity }}"></script>

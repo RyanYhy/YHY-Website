@@ -23,8 +23,8 @@ profile:
   about: "关于"
   links: "友链"
   actions_label: "页面入口"
-  headline: ["探索机器人如何", "理解环境、采取行动。"]
-  bio: "参与机器人项目，也在学习视觉语言导航与 AI Agents。这里记录项目和探索过程。"
+  headline: ["探索具身智能与AI Agents"]
+  bio: "参与机器人项目，目前主要学习视觉语言导航与 AI Agents"
   greeting: ["你好，我是 RyR，yhy 的像素机器人。", "欢迎来到这里！输入 projects 看看他的项目，或者输入 contact 打个招呼。"]
   pause: "暂停机器人动作"
   resume: "继续机器人动作"
