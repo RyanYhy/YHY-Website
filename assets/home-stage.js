@@ -1,5 +1,4 @@
-/* Local copy — a CDN import kept Chrome's loading bar stuck when jsDelivr stalled. */
-import * as THREE from "/js/three.module.js";
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
 const SPRITE = [
   "001111111100",
