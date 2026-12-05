@@ -1040,5 +1040,7 @@ new ResizeObserver(() => {
   if (page !== 2) paintAscii();
 }).observe(visual);
 
-/* Do not await document.fonts.ready — CDN webfonts can leave it pending and delay the stage. */
-ready();
+Promise.race([
+  (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(),
+  new Promise((r) => { setTimeout(r, 1400); }),
+]).then(ready).catch(ready);

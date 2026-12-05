@@ -507,6 +507,15 @@
   .td-main::after {
     display: none;
   }
+  /* Cover any remaining 1px light fringe at the viewport edge. */
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--bs-body-bg);
+  }
 }
 .td-profile-page .ryr-about.home-board {
   width: auto;
