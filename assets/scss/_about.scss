@@ -650,12 +650,66 @@
   @media (prefers-reduced-motion: reduce) {
     .home-hero, .home-sheet { transition: none; }
   }
+  /* Mobile: page 0 = centered text only; page 1 = centered canvas only. Desktop rules above stay unchanged. */
   @media (max-width: 860px) {
-    .home-stage { width: 100%; height: 48%; top: auto; bottom: 0; }
-    .home-stage canvas { transform: none; }
-    .home-hero-copy { width: 100%; height: 52%; align-items: flex-start; justify-content: flex-start; padding: 16px; }
+    .home-hero { touch-action: pan-y; }
+    .home-hero-copy {
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 22px;
+      transition: opacity 0.5s ease, visibility 0.5s;
+    }
+    .home-profile { max-width: 340px; }
     .home-hero .shell-portrait { width: 112px; height: 112px; padding: 8px; }
     .home-hero .avatar { width: 96px; height: 96px; }
-    .home-turn { left: 20px; }
+    .home-hero .wordmark { max-width: 200px; }
+    .home-hero .headline { font-size: 22px; }
+    .home-hero .bio { font-size: 14px; }
+    .home-hero .page-actions { gap: 10px; }
+    .home-hero .primary {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 14px;
+      box-shadow: 3px 3px 0 #6a1c2c;
+    }
+    [data-bs-theme='light'] & .home-hero .primary { box-shadow: 3px 3px 0 #9b1b2e; }
+    .home-hero .contact-icon { width: 48px; height: 48px; }
+    .home-stage {
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.5s ease, visibility 0.5s;
+    }
+    .home-stage canvas { transform: none; }
+    .home-stage-hint { bottom: 14px; font-size: 11px; }
+    .home-turn {
+      left: 16px;
+      bottom: 28px;
+      letter-spacing: 0.14em;
+      min-height: 44px;
+    }
+    .home-turn-back { left: 16px; bottom: 18px; }
+    .home-sheet-inner { width: 92%; padding: 36px 0 88px; }
+    /* Page 1: hide text, show canvas. */
+    .home-hero.is-scan .home-hero-copy {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .home-hero.is-scan .home-stage {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
   }
 }

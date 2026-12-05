@@ -258,6 +258,8 @@ function camBlend() {
 
 function setPageClass(n) {
   hero.classList.toggle("is-list", n === 2);
+  hero.classList.toggle("is-scan", n === 1);
+  hero.dataset.page = String(n);
   sheet.classList.toggle("is-on", n === 2);
   sheet.inert = n !== 2;
   hero.inert = n === 2;
