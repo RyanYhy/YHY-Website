@@ -476,12 +476,23 @@
 
 /* Homepage: left profile, right ASCII robot, then the original second page. */
 .td-profile-page:has(.home-board) {
-  /* Theme often sets --td-shell-nav-h to 0; keep a real offset so both columns center in the visible area. */
-  --home-nav-h: 3.25rem;
+  /* Match sticky header (~50px). 3.25rem left a 1–2px CRT gap that read as a white hairline. */
+  --home-nav-h: 50px;
   background: var(--bs-body-bg);
   overflow: hidden;
   .td-site-footer, .td-shell-footline { display: none; }
   .td-shell-article { padding: 0; background: var(--bs-body-bg); }
+  /* Theme header draws a light hairline under the sticky nav; remove it on the home stage. */
+  .td-site-header {
+    border-bottom: 0;
+    box-shadow: none;
+    min-height: var(--home-nav-h);
+  }
+  /* Home hero/sheet already paint their own scanlines; the main CRT layer showed as an outer rim. */
+  .td-main::before,
+  .td-main::after {
+    display: none;
+  }
 }
 .td-profile-page .ryr-about.home-board {
   width: auto;
