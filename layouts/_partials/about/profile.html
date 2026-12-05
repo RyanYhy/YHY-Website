@@ -67,9 +67,16 @@
 {{- $script := resources.Get "about.js" | minify | fingerprint -}}
 <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}"></script>
 {{- $stage := resources.Get "home-stage.js" | fingerprint -}}
-{{/* Boot after window load so the Three.js module graph cannot hold Chrome's loading indicator open. */}}
-<script type="module">
-  const boot = () => import("{{ $stage.RelPermalink }}");
-  if (document.readyState === "complete") boot();
-  else window.addEventListener("load", boot, { once: true });
+{{/* Classic loader after window.load — keeps the stage module graph off the document load critical path. */}}
+<script>
+  (function () {
+    function boot() {
+      var s = document.createElement("script");
+      s.type = "module";
+      s.src = "{{ $stage.RelPermalink }}";
+      document.body.appendChild(s);
+    }
+    if (document.readyState === "complete") boot();
+    else window.addEventListener("load", boot, { once: true });
+  })();
 </script>
