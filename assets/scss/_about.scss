@@ -691,6 +691,8 @@
       transition: opacity 0.5s ease, visibility 0.5s;
     }
     .home-stage canvas { transform: none; }
+    /* Nudge the scan framing up in the tall phone viewport. */
+    .home-hero.is-scan .home-stage canvas { transform: translateY(-11vh); }
     .home-stage-hint { bottom: 14px; font-size: 11px; }
     .home-turn {
       left: 16px;

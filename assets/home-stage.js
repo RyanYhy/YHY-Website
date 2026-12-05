@@ -362,7 +362,8 @@ function updateCamera() {
   const tweenU = camT >= 1 ? 1 : easeInOut(Math.max(0, Math.min(1, camT)));
   const orbitK = camT >= 1 ? 1 : 1 - tweenU;
   const oAz = camT >= 1 ? userAz : orbitAz * orbitK;
-  const oEl = camT >= 1 ? userEl : orbitEl * orbitK;
+  /* Phones: yaw only — pitch fights the swipe-to-next-page gesture. */
+  const oEl = narrow ? 0 : (camT >= 1 ? userEl : orbitEl * orbitK);
   const dist = HERO_CAM.dist + (SCAN_CAM.dist - HERO_CAM.dist) * e;
   /* 开头先沿大视角的朝向拉远，过了约三分之一再抬到俯视 */
   const turn = easeInOut(Math.min(1, Math.max(0, (e - 0.32) / 0.68)));
@@ -377,34 +378,66 @@ function updateCamera() {
   camera.lookAt(lookX, lookY, lookZ);
 }
 
+let ptrDown = false;
+let dragAxis = null; /* null | "h" | "v" — on phone, lock after first clear swipe */
+let downX = 0;
+let downY = 0;
 ascii.addEventListener("pointerdown", (e) => {
   if (page > 1) return;
-  dragging = true;
+  ptrDown = true;
+  dragAxis = null;
+  downX = e.clientX;
+  downY = e.clientY;
   lastX = e.clientX;
   lastY = e.clientY;
+  if (narrow) {
+    /* Wait for axis; vertical must stay free for page turns. */
+    return;
+  }
+  dragging = true;
   visual.classList.add("is-drag");
   try { ascii.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   e.preventDefault();
 });
 ascii.addEventListener("pointermove", (e) => {
-  if (!dragging || page > 1) return;
+  if (!ptrDown || page > 1) return;
+  if (narrow && dragAxis == null) {
+    const adx = Math.abs(e.clientX - downX);
+    const ady = Math.abs(e.clientY - downY);
+    if (adx < 10 && ady < 10) return;
+    if (ady > adx * 1.1) {
+      dragAxis = "v";
+      return;
+    }
+    dragAxis = "h";
+    dragging = true;
+    userEl = 0;
+    visual.classList.add("is-drag");
+    try { ascii.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  }
+  if (narrow && dragAxis === "v") return;
+  if (!dragging) return;
   userAz += (e.clientX - lastX) * 0.007;
-  userEl = Math.max(-0.18, Math.min(0.32, userEl - (e.clientY - lastY) * 0.005));
+  if (!narrow) {
+    userEl = Math.max(-0.18, Math.min(0.32, userEl - (e.clientY - lastY) * 0.005));
+  } else {
+    userEl = 0;
+  }
   lastX = e.clientX;
   lastY = e.clientY;
   e.preventDefault();
 });
 function endDrag() {
+  ptrDown = false;
+  dragAxis = null;
   dragging = false;
   visual.classList.remove("is-drag");
 }
-let downX = 0;
-let downY = 0;
-ascii.addEventListener("pointerdown", (e) => { downX = e.clientX; downY = e.clientY; });
 ascii.addEventListener("pointerup", (e) => {
   const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+  const wasOrbit = dragging;
   endDrag();
-  if (moved < 6 && page === 0 && camT >= 1 && hitRobot(e)) startPoke();
+  if (!wasOrbit && moved < 6 && page === 0 && camT >= 1 && hitRobot(e)) startPoke();
 });
 ascii.addEventListener("pointercancel", endDrag);
 ascii.addEventListener("pointermove", (e) => {
