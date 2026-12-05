@@ -476,6 +476,8 @@
 
 /* Homepage: left profile, right ASCII robot, then the original second page. */
 .td-profile-page:has(.home-board) {
+  /* Theme often sets --td-shell-nav-h to 0; keep a real offset so both columns center in the visible area. */
+  --home-nav-h: 3.25rem;
   background: var(--bs-body-bg);
   overflow: hidden;
   .td-site-footer, .td-shell-footline { display: none; }
@@ -491,7 +493,7 @@
   .home-hero, .home-sheet {
     position: fixed;
     z-index: 30;
-    top: var(--td-shell-nav-h, 50px);
+    top: var(--home-nav-h);
     left: 0;
     right: 0;
     bottom: 0;
@@ -517,10 +519,11 @@
     height: 100%;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    padding: 12px 28px 28px 24px;
+    justify-content: center;
+    padding: 24px 32px;
     background: var(--bs-body-bg);
     pointer-events: none;
+    box-sizing: border-box;
   }
   .home-profile { pointer-events: auto; width: 100%; max-width: 520px; }
   .home-hero .identity { display: flex; align-items: center; gap: 16px; }
@@ -578,6 +581,8 @@
     right: 0;
     width: 50%;
     height: 100%;
+    display: grid;
+    place-items: center;
   }
   .home-stage canvas {
     position: absolute;
@@ -586,7 +591,7 @@
     height: 100%;
     display: block;
     cursor: grab;
-    transform: translateY(-16px);
+    transform: none;
   }
   .home-stage.is-drag, .home-stage.is-drag canvas { cursor: grabbing; }
   .home-stage-hint {
@@ -636,8 +641,8 @@
     top: 0;
     z-index: 2;
     display: block;
-    height: calc(100vh - var(--td-shell-nav-h, 50px));
-    margin-bottom: calc(-100vh + var(--td-shell-nav-h, 50px));
+    height: calc(100dvh - var(--home-nav-h));
+    margin-bottom: calc(-100dvh + var(--home-nav-h));
     pointer-events: none;
     background: repeating-linear-gradient(to bottom, rgba(233, 228, 233, .075) 0, rgba(233, 228, 233, .075) 1px, transparent 1px, transparent 3px);
   }
