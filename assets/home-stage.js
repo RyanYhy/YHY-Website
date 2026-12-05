@@ -481,9 +481,19 @@ window.addEventListener("touchstart", (e) => {
   touchY = e.touches[0].clientY;
 }, { passive: true });
 window.addEventListener("touchmove", (e) => {
-  if (touchY == null || dragging || page === 2) return;
+  if (touchY == null || dragging) return;
   const y = e.touches[0].clientY;
   const dy = touchY - y;
+  /* Sheet: at top, pull down (finger down) returns to scan — same as wheel. */
+  if (page === 2) {
+    if (sheet.scrollTop > 1) return;
+    if (dy < -48) {
+      e.preventDefault();
+      tryPage(-1);
+      touchY = y;
+    }
+    return;
+  }
   if (Math.abs(dy) > 48) {
     e.preventDefault();
     tryPage(dy > 0 ? 1 : -1);

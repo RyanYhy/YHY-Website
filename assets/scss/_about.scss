@@ -702,13 +702,14 @@
     }
     .home-turn-back { left: 16px; bottom: 18px; }
     .home-sheet-inner { width: 92%; padding: 36px 0 88px; }
-    /* Page 1: hide text, show canvas. */
-    .home-hero.is-scan .home-hero-copy {
+    /* Page 0 only shows copy. Keep copy hidden on scan AND while hero fades into the sheet
+       (leaving is-scan used to flash the intro text for one frame). */
+    .home-hero:not([data-page="0"]) .home-hero-copy {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    .home-hero.is-scan .home-stage {
+    .home-hero:not([data-page="0"]) .home-stage {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
