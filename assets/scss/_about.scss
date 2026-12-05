@@ -482,16 +482,39 @@
   overflow: hidden;
   .td-site-footer, .td-shell-footline { display: none; }
   .td-shell-article { padding: 0; background: var(--bs-body-bg); }
-  /* Theme header draws a light hairline under the sticky nav; remove it on the home stage. */
+  /* Theme uses border-block-end + copper hairline; kill every form of it on home. */
   .td-site-header {
-    border-bottom: 0;
-    box-shadow: none;
+    border: 0 !important;
+    border-block-end: 0 !important;
+    box-shadow: none !important;
     min-height: var(--home-nav-h);
+    position: relative;
+    /* Physical seal under the nav in case a subpixel seam still shows. */
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 3px;
+      background: var(--bs-body-bg);
+      pointer-events: none;
+      z-index: 2;
+    }
   }
   /* Home hero/sheet already paint their own scanlines; the main CRT layer showed as an outer rim. */
   .td-main::before,
   .td-main::after {
     display: none;
+  }
+  /* Cover any remaining 1px light fringe at the viewport edge. */
+  &::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--bs-body-bg);
   }
 }
 .td-profile-page .ryr-about.home-board {
@@ -504,10 +527,11 @@
   .home-hero, .home-sheet {
     position: fixed;
     z-index: 30;
-    top: var(--home-nav-h);
-    left: 0;
-    right: 0;
-    bottom: 0;
+    /* Overlap nav/window edges by 1px so seams cannot flash a light line. */
+    top: calc(var(--home-nav-h) - 1px);
+    left: -1px;
+    right: -1px;
+    bottom: -1px;
     background: var(--bs-body-bg);
     color: #e9e4e9;
   }
